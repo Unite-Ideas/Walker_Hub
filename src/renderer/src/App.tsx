@@ -5,7 +5,7 @@ import { useUi } from './stores/uiStore'
 import { HomeView } from './features/home/HomeView'
 import { Header, Fab } from './features/shell/Header'
 import { HudBackground } from './features/shell/HudChrome'
-import { BurstStage } from './features/effects/BurstStage'
+import { EffectStage } from './features/effects/EffectStage'
 import { Toasts } from './features/shell/Toasts'
 import { UpdateBanner } from './features/shell/UpdateBanner'
 import { WeekView } from './features/calendar/WeekView'
@@ -61,7 +61,7 @@ export default function App() {
       <Toasts />
       <UpdateBanner />
       <KioskOverlays />
-      <BurstStage />
+      <EffectStage />
     </div>
   )
 }

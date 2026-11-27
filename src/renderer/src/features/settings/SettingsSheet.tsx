@@ -36,6 +36,7 @@ import { OskInput } from '../../components/Osk'
 import { PlusIcon } from '../../components/icons'
 import { initials, textOn } from '../../lib/format'
 import { useAccent } from '../../stores/accentStore'
+import { fireFinisher, FINISHERS, FINISHER_LABELS } from '../../lib/effects'
 import {
   chipTreatment,
   ACCENT_STYLES,
@@ -734,8 +735,39 @@ function ChoresTab() {
     setEditingReward(null)
   }
 
+  const previewFinisher = (type: (typeof FINISHERS)[number]): void => {
+    const w = 360
+    const h = 64
+    fireFinisher({
+      type,
+      x: (window.innerWidth - w) / 2,
+      y: (window.innerHeight - h) / 2,
+      w,
+      h,
+      color: HUD_ACCENTS[0],
+      title: FINISHER_LABELS[type],
+      stars: 3
+    })
+  }
+
   return (
     <div className="flex flex-col gap-6">
+      <div>
+        <FieldLabel>Completion effects — tap to preview</FieldLabel>
+        <div className="flex flex-wrap gap-2">
+          {FINISHERS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              onClick={() => previewFinisher(f)}
+              className="pressable rounded-xl bg-paper-deep px-3 py-2 text-sm font-bold text-ink-soft"
+            >
+              {FINISHER_LABELS[f]}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {redemptions.length > 0 && (
         <div>
           <FieldLabel>Waiting for approval</FieldLabel>

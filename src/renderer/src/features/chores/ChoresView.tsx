@@ -5,7 +5,7 @@ import { useBalances, useChoreMutations, useChoresDay, usePeople } from '../../a
 import { useUi, ZONE } from '../../stores/uiStore'
 import { useAccent } from '../../stores/accentStore'
 import { chipTreatment } from '../../lib/accent'
-import { fireBurst } from '../../lib/burst'
+import { fireFinisher, randomFinisher } from '../../lib/effects'
 import { initials, isToday, textOn } from '../../lib/format'
 import { CheckIcon, MoonIcon, SunIcon } from '../../components/icons'
 import { BigButton } from '../../components/ui'
@@ -37,19 +37,30 @@ function ChoreRow({
   const defaultStyle = useAccent((s) => s.defaultStyle)
   const t = chipTreatment(person.color, defaultStyle, false, chore.choreId)
   const solid = defaultStyle === 'solid'
-  const checkRef = useRef<HTMLSpanElement>(null)
+  const rowRef = useRef<HTMLButtonElement>(null)
   const toggle = (): void => {
     if (!canCheck) return
     if (chore.completed) mutations.uncomplete.mutate({ choreId: chore.choreId, date })
     else {
       mutations.complete.mutate({ choreId: chore.choreId, date })
-      // detonate a 3D particle burst from the checkbox, in the kid's color
-      const r = checkRef.current?.getBoundingClientRect()
-      if (r) fireBurst(r.left + r.width / 2, r.top + r.height / 2, person.color)
+      // play a 3D finisher over the whole card, in the kid's color
+      const r = rowRef.current?.getBoundingClientRect()
+      if (r)
+        fireFinisher({
+          type: randomFinisher(),
+          x: r.left,
+          y: r.top,
+          w: r.width,
+          h: r.height,
+          color: person.color,
+          title: chore.title,
+          stars: chore.starsValue
+        })
     }
   }
   return (
     <button
+      ref={rowRef}
       type="button"
       onClick={toggle}
       disabled={!canCheck}
@@ -59,7 +70,6 @@ function ChoreRow({
       style={t.style}
     >
       <span
-        ref={checkRef}
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] transition-colors"
         style={{
           borderColor: solid ? t.textColor : person.color,
