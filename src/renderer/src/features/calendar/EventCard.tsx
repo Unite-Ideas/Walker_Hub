@@ -39,7 +39,7 @@ export function EventCard({
   size?: 'md' | 'lg'
 }) {
   const accentFor = useAccentResolver()
-  const t = chipTreatment(color, accentFor(occ.calendarId), occ.allDay)
+  const t = chipTreatment(color, accentFor(occ.calendarId), occ.allDay, occ.key)
   if (occ.allDay) {
     return (
       <button

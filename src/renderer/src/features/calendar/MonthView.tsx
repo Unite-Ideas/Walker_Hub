@@ -60,7 +60,7 @@ export function MonthView() {
               <span className="flex min-h-0 flex-col gap-1 overflow-hidden">
                 {occurrences.slice(0, MAX_PILLS).map((occ) => {
                   const color = occurrenceColor(occ, peopleById, calendarsById)
-                  const t = chipTreatment(color, accentFor(occ.calendarId), occ.allDay)
+                  const t = chipTreatment(color, accentFor(occ.calendarId), occ.allDay, occ.key)
                   return (
                     <span
                       key={occ.key}

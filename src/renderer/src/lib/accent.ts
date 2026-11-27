@@ -54,13 +54,43 @@ const rgba = (hex: string, a: number): string => {
   return `rgba(${r}, ${g}, ${b}, ${a})`
 }
 
+const mq = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-reduced-motion: reduce)') : null
+const reduceMotion = (): boolean => !!mq?.matches
+
+/* Stable 0..1 value from a seed string. Used to desync the per-chip animations
+   (a negative animation-delay offsets each chip's phase) so a wall of events
+   shimmers organically instead of pulsing in lockstep. */
+function seedPhase(seed: string | undefined): number {
+  if (!seed) return 0
+  let h = 0
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0
+  return (h >>> 0) / 0xffffffff
+}
+
 export interface ChipTreatment {
   style: CSSProperties
   textColor: string
   timeColor: string
 }
 
-export function chipTreatment(color: string, style: AccentStyle = 'outline', allDay = false): ChipTreatment {
+/* The effects are alive: scanline slowly scans (background-position), edge
+   breathes its glow (box-shadow), hologram flickers (opacity). Each animation
+   rides in the returned `style` and references @keyframes defined in global.css,
+   so no call site has to opt in. Solid stays still. Honors reduced-motion. */
+export function chipTreatment(
+  color: string,
+  style: AccentStyle = 'outline',
+  allDay = false,
+  seed?: string
+): ChipTreatment {
+  const animate = !reduceMotion() && style !== 'solid'
+  const phase = seedPhase(seed)
+  // negative delay, so each chip starts mid-cycle at its own phase
+  const anim = (name: string, dur: number): CSSProperties =>
+    animate ? { animation: `${name} ${dur.toFixed(2)}s linear ${(-phase * dur).toFixed(2)}s infinite` } : {}
+  const animEase = (name: string, dur: number): CSSProperties =>
+    animate ? { animation: `${name} ${dur.toFixed(2)}s ease-in-out ${(-phase * dur).toFixed(2)}s infinite` } : {}
+
   switch (style) {
     case 'solid':
       return {
@@ -73,8 +103,12 @@ export function chipTreatment(color: string, style: AccentStyle = 'outline', all
         style: {
           backgroundColor: rgba(color, 0.1),
           borderLeft: `3px solid ${color}`,
-          boxShadow: `inset 0 0 16px ${rgba(color, 0.14)}, 0 0 10px ${rgba(color, 0.16)}`
-        },
+          boxShadow: `inset 0 0 16px ${rgba(color, 0.14)}, 0 0 10px ${rgba(color, 0.16)}`,
+          // keyframes interpolate between these two glow levels
+          ['--acc-a' as string]: rgba(color, 0.1),
+          ['--acc-b' as string]: rgba(color, 0.32),
+          ...animEase('osl-edge', 2.2 + phase * 1.0)
+        } as CSSProperties,
         textColor: 'var(--color-ink)',
         timeColor: color
       }
@@ -84,7 +118,8 @@ export function chipTreatment(color: string, style: AccentStyle = 'outline', all
           backgroundColor: rgba(color, 0.08),
           border: `1px solid ${rgba(color, 0.5)}`,
           backgroundImage: `repeating-linear-gradient(0deg, ${rgba(color, 0.12)} 0, ${rgba(color, 0.12)} 1px, transparent 1px, transparent 4px)`,
-          boxShadow: `0 0 10px ${rgba(color, 0.2)}`
+          boxShadow: `0 0 10px ${rgba(color, 0.2)}`,
+          ...anim('osl-scan', 2.4)
         },
         textColor: 'var(--color-ink)',
         timeColor: color
@@ -95,7 +130,8 @@ export function chipTreatment(color: string, style: AccentStyle = 'outline', all
         style: {
           backgroundColor: allDay ? rgba(color, 0.1) : rgba(color, 0.045),
           border: `1px solid ${rgba(color, 0.6)}`,
-          boxShadow: `0 0 9px ${rgba(color, 0.2)}, inset 0 0 8px ${rgba(color, 0.07)}`
+          boxShadow: `0 0 9px ${rgba(color, 0.2)}, inset 0 0 8px ${rgba(color, 0.07)}`,
+          ...anim('osl-flicker', 6 + phase * 2.5)
         },
         textColor: 'var(--color-ink)',
         timeColor: color

@@ -34,7 +34,7 @@ function ChoreRow({
   // chores wear the family's default event effect, in the kid's own color, so
   // the chore board reads as the same system as the calendar chips
   const defaultStyle = useAccent((s) => s.defaultStyle)
-  const t = chipTreatment(person.color, defaultStyle)
+  const t = chipTreatment(person.color, defaultStyle, false, chore.choreId)
   const solid = defaultStyle === 'solid'
   const toggle = (): void => {
     if (!canCheck) return
