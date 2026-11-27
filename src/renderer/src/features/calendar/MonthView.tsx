@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { DateTime } from 'luxon'
 import { eachDay } from '@shared/dates'
 import { useUi, ZONE } from '../../stores/uiStore'
@@ -45,10 +46,17 @@ export function MonthView() {
               key={key}
               type="button"
               onClick={() => openDay(key)}
-              className={`animate-rise pressable flex min-h-0 flex-col overflow-hidden rounded-2xl p-1.5 text-left ${
+              className={`hud-frame animate-rise pressable flex min-h-0 flex-col overflow-hidden rounded-2xl p-1.5 text-left ${
                 today ? 'bg-sun-soft ring-2 ring-sun' : inMonth ? 'bg-card/80 shadow-card' : 'bg-paper-deep/30'
               }`}
-              style={{ animationDelay: `${Math.min(i * 12, 400)}ms` }}
+              style={
+                {
+                  animationDelay: `${Math.min(i * 12, 400)}ms`,
+                  '--hf-len': '10px',
+                  '--hf-off': '5px',
+                  '--hf-col': inMonth ? 'rgba(53,224,255,0.35)' : 'rgba(53,224,255,0.14)'
+                } as CSSProperties
+              }
             >
               <span
                 className={`mb-1 flex h-8 w-8 items-center justify-center rounded-full font-display text-lg ${

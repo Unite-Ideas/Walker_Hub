@@ -37,6 +37,25 @@ export const HUD_ACCENTS: string[] = [
   '#c7d4e0' // steel
 ]
 
+/* Glowing-neon identity colors for family members. Picked to stay distinct
+   from each other on the dark lab background and to make the event chips pop.
+   Existing people keep whatever color they already have; this just changes the
+   swatches offered when adding or editing someone. */
+export const PERSON_ACCENTS: string[] = [
+  '#35e0ff', // cyan
+  '#ff5db1', // hot pink
+  '#9cff57', // lime
+  '#ffbe3d', // gold
+  '#c061ff', // magenta
+  '#ff6b4a', // coral
+  '#38e8a0', // emerald
+  '#5b8cff', // blue
+  '#ff4d6d', // red
+  '#2ad4c8', // teal
+  '#b16bff', // violet
+  '#f5f06a' // electric yellow
+]
+
 function toRgb(hex: string): [number, number, number] {
   let h = hex.replace('#', '').trim()
   if (h.length === 3)

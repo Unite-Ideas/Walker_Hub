@@ -41,6 +41,7 @@ import {
   ACCENT_STYLES,
   ACCENT_STYLE_META,
   HUD_ACCENTS,
+  PERSON_ACCENTS,
   type AccentStyle
 } from '../../lib/accent'
 import QRCode from 'qrcode'
@@ -199,14 +200,14 @@ function FamilyTab() {
   const mutations = usePeopleMutations()
   const [editing, setEditing] = useState<PersonDto | 'new' | null>(null)
   const [name, setName] = useState('')
-  const [color, setColor] = useState<string>(PERSON_COLORS[0])
+  const [color, setColor] = useState<string>(PERSON_ACCENTS[0])
   const [role, setRole] = useState<PersonRole>('child')
 
   const openEditor = (p: PersonDto | 'new'): void => {
     setEditing(p)
     if (p === 'new') {
       setName('')
-      setColor(PERSON_COLORS[people.length % PERSON_COLORS.length])
+      setColor(PERSON_ACCENTS[people.length % PERSON_ACCENTS.length])
       setRole('child')
     } else {
       setName(p.name)
@@ -261,7 +262,7 @@ function FamilyTab() {
           </div>
           <div>
             <FieldLabel>Color</FieldLabel>
-            <ColorGrid value={color} onChange={setColor} />
+            <ColorGrid value={color} onChange={setColor} palette={PERSON_ACCENTS} />
           </div>
           <div>
             <FieldLabel>Role</FieldLabel>

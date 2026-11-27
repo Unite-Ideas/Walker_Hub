@@ -30,7 +30,7 @@ export function WeekView() {
         return (
           <div
             key={key}
-            className={`animate-rise flex min-h-0 flex-col rounded-card p-2 ${
+            className={`hud-frame animate-rise flex min-h-0 flex-col rounded-card p-2 ${
               today ? 'bg-sun-soft shadow-card ring-2 ring-sun' : 'bg-paper-deep/40'
             }`}
             style={{ animationDelay: `${i * 45}ms` }}
