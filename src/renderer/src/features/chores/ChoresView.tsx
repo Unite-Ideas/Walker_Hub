@@ -1,50 +1,15 @@
-import { useState, type CSSProperties } from 'react'
+import { useRef, useState } from 'react'
 import { DateTime } from 'luxon'
 import type { DayChoreDto, PersonDto } from '@shared/types'
 import { useBalances, useChoreMutations, useChoresDay, usePeople } from '../../api/hooks'
 import { useUi, ZONE } from '../../stores/uiStore'
 import { useAccent } from '../../stores/accentStore'
 import { chipTreatment } from '../../lib/accent'
+import { fireBurst } from '../../lib/burst'
 import { initials, isToday, textOn } from '../../lib/format'
 import { CheckIcon, MoonIcon, SunIcon } from '../../components/icons'
 import { BigButton } from '../../components/ui'
 import { RewardsDialog } from './RewardsDialog'
-
-const prefersReducedMotion = (): boolean =>
-  typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
-
-const BURST_SPARKS = 9
-
-/** One-shot repulsor burst over the checkbox when a chore is completed. */
-function ChoreBurst({ color }: { color: string }) {
-  return (
-    <span className="pointer-events-none absolute inset-0 z-10 overflow-visible">
-      <span
-        className="absolute top-1/2 left-1/2 h-11 w-11 rounded-full border-2"
-        style={{ borderColor: color, boxShadow: `0 0 14px ${color}`, animation: 'osl-burst-ring 0.6s ease-out forwards' }}
-      />
-      <span
-        className="absolute top-1/2 left-1/2 h-5 w-5 rounded-full"
-        style={{ backgroundColor: color, boxShadow: `0 0 18px ${color}`, animation: 'osl-burst-core 0.5s ease-out forwards' }}
-      />
-      {Array.from({ length: BURST_SPARKS }, (_, i) => (
-        <span
-          key={i}
-          className="absolute top-1/2 left-1/2 h-1 w-2.5 rounded-full"
-          style={
-            {
-              backgroundColor: color,
-              boxShadow: `0 0 6px ${color}`,
-              ['--a']: `${(360 / BURST_SPARKS) * i}deg`,
-              ['--d']: '26px',
-              animation: 'osl-burst-spark 0.55s ease-out forwards'
-            } as CSSProperties
-          }
-        />
-      ))}
-    </span>
-  )
-}
 
 function StarBadge({ count }: { count: number }) {
   return (
@@ -72,14 +37,15 @@ function ChoreRow({
   const defaultStyle = useAccent((s) => s.defaultStyle)
   const t = chipTreatment(person.color, defaultStyle, false, chore.choreId)
   const solid = defaultStyle === 'solid'
-  // bump to replay the completion burst; keyed on the span so it remounts
-  const [burst, setBurst] = useState(0)
+  const checkRef = useRef<HTMLSpanElement>(null)
   const toggle = (): void => {
     if (!canCheck) return
     if (chore.completed) mutations.uncomplete.mutate({ choreId: chore.choreId, date })
     else {
       mutations.complete.mutate({ choreId: chore.choreId, date })
-      if (!prefersReducedMotion()) setBurst((n) => n + 1)
+      // detonate a 3D particle burst from the checkbox, in the kid's color
+      const r = checkRef.current?.getBoundingClientRect()
+      if (r) fireBurst(r.left + r.width / 2, r.top + r.height / 2, person.color)
     }
   }
   return (
@@ -93,7 +59,8 @@ function ChoreRow({
       style={t.style}
     >
       <span
-        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] transition-colors"
+        ref={checkRef}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] transition-colors"
         style={{
           borderColor: solid ? t.textColor : person.color,
           backgroundColor: chore.completed ? (solid ? t.textColor : person.color) : 'transparent'
@@ -102,7 +69,6 @@ function ChoreRow({
         {chore.completed && (
           <CheckIcon size={24} className="animate-pop" style={{ color: solid ? person.color : textOn(person.color) }} />
         )}
-        {burst > 0 && <ChoreBurst key={burst} color={person.color} />}
       </span>
       <span
         className={`min-w-0 flex-1 truncate text-lg font-bold ${chore.completed ? 'text-ink-faint line-through' : ''}`}

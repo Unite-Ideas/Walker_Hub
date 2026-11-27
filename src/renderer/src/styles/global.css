@@ -185,42 +185,6 @@ body::before {
   }
 }
 
-/* Chore completion burst — a repulsor pop in the kid's color. Ring + core
-   flash + radiating sparks, fired once when a chore is checked off. */
-@keyframes osl-burst-ring {
-  0% {
-    transform: translate(-50%, -50%) scale(0.25);
-    opacity: 0.9;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(2);
-    opacity: 0;
-  }
-}
-@keyframes osl-burst-core {
-  0% {
-    transform: translate(-50%, -50%) scale(0.4);
-    opacity: 0.95;
-  }
-  60% {
-    opacity: 0.55;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1.5);
-    opacity: 0;
-  }
-}
-@keyframes osl-burst-spark {
-  0% {
-    transform: translate(-50%, -50%) rotate(var(--a)) translateX(6px);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--d, 26px));
-    opacity: 0;
-  }
-}
-
 /* HUD corner brackets, painted on the element's own background so a
    parent overflow-hidden never clips them. Apply to panels and tiles. */
 @utility hud-frame {
