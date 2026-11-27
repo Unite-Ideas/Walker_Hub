@@ -37,6 +37,41 @@ export interface CalendarData {
   isLoading: boolean
 }
 
+/* The same real event is often cross-posted to two calendars (e.g. a school
+   thing on both the family calendar and a kid's), so it shows up twice in the
+   combined views. Collapse copies that share title + start + end + all-day into
+   one chip, keeping a writable copy as the representative and merging the people
+   assigned on each copy so no one drops off the dots. */
+function collapseDuplicates(list: OccurrenceDto[]): OccurrenceDto[] {
+  const groups = new Map<string, OccurrenceDto[]>()
+  const order: string[] = []
+  for (const o of list) {
+    const k = `${o.title.trim().toLowerCase()}|${o.start}|${o.end}|${o.allDay ? 1 : 0}`
+    const g = groups.get(k)
+    if (g) g.push(o)
+    else {
+      groups.set(k, [o])
+      order.push(k)
+    }
+  }
+  const out: OccurrenceDto[] = []
+  for (const k of order) {
+    const g = groups.get(k)!
+    if (g.length === 1) {
+      out.push(g[0])
+      continue
+    }
+    // representative: prefer a writable copy, then the one carrying the most people
+    const rep = [...g].sort(
+      (a, b) => Number(a.readOnly) - Number(b.readOnly) || b.personIds.length - a.personIds.length
+    )[0]
+    const people: string[] = [...rep.personIds]
+    for (const o of g) for (const pid of o.personIds) if (!people.includes(pid)) people.push(pid)
+    out.push(people.length === rep.personIds.length ? rep : { ...rep, personIds: people })
+  }
+  return out
+}
+
 export function useCalendarData(range: DateRange): CalendarData {
   const { data: occurrences, isLoading } = useOccurrences(range)
   const { data: people } = usePeople()
@@ -46,7 +81,9 @@ export function useCalendarData(range: DateRange): CalendarData {
   return useMemo(() => {
     const peopleById = new Map((people ?? []).map((p) => [p.id, p]))
     const calendarsById = new Map((calendars ?? []).map((c) => [c.id, c]))
-    const visible = (occurrences ?? []).filter((o) => visibleWithFilters(o, hiddenPeople))
+    const visible = collapseDuplicates(
+      (occurrences ?? []).filter((o) => visibleWithFilters(o, hiddenPeople))
+    )
 
     const byDay = new Map<string, OccurrenceDto[]>()
     for (const occ of visible) {
