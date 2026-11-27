@@ -8,3 +8,7 @@ Thumbs.db
 *.log
 .vite/
 coverage/
+
+# Lockfile churns across npm versions and this is a solo, single-machine
+# app — ignore it so pulls never conflict. Add deps via package.json + npm install.
+package-lock.json
