@@ -29,7 +29,7 @@ export function HudBackground() {
       cv.height = Math.floor(h * dpr)
       cx.setTransform(dpr, 0, 0, dpr, 0, 0)
       if (dots.length === 0) {
-        for (let i = 0; i < 60; i++) {
+        for (let i = 0; i < 30; i++) {
           dots.push({
             x: Math.random() * w,
             y: Math.random() * h,
@@ -48,7 +48,7 @@ export function HudBackground() {
       const sy = ((t / 8) % (h + 160)) - 80
       const grad = cx.createLinearGradient(0, sy - 70, 0, sy + 70)
       grad.addColorStop(0, 'rgba(53,224,255,0)')
-      grad.addColorStop(0.5, 'rgba(53,224,255,0.14)')
+      grad.addColorStop(0.5, 'rgba(53,224,255,0.055)')
       grad.addColorStop(1, 'rgba(53,224,255,0)')
       cx.fillStyle = grad
       cx.fillRect(0, sy - 70, w, 140)
@@ -58,7 +58,7 @@ export function HudBackground() {
       const oy = h - 140
       cx.save()
       cx.translate(ox, oy)
-      cx.strokeStyle = 'rgba(53,224,255,0.28)'
+      cx.strokeStyle = 'rgba(53,224,255,0.14)'
       cx.lineWidth = 2
       cx.beginPath()
       cx.arc(0, 0, 76, t / 1100, t / 1100 + 5)
@@ -66,14 +66,14 @@ export function HudBackground() {
       cx.beginPath()
       cx.arc(0, 0, 56, -t / 850, -t / 850 + 3.6)
       cx.stroke()
-      cx.strokeStyle = 'rgba(255,190,61,0.22)'
+      cx.strokeStyle = 'rgba(255,190,61,0.11)'
       cx.beginPath()
       cx.arc(0, 0, 94, t / 1400, t / 1400 + 2.2)
       cx.stroke()
       cx.restore()
       // drifting particles
-      cx.fillStyle = 'rgba(53,224,255,0.6)'
-      cx.globalAlpha = 0.6
+      cx.fillStyle = 'rgba(53,224,255,0.55)'
+      cx.globalAlpha = 0.45
       for (const d of dots) {
         d.y -= d.v
         if (d.y < -4) d.y = h + 4
