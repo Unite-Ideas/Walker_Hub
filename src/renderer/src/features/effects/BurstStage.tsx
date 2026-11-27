@@ -96,7 +96,8 @@ export function BurstStage() {
       // effect in dev, and reusing one canvas's context across mounts renders
       // nothing on the second pass
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true })
-    } catch {
+    } catch (err) {
+      console.error('[burst] WebGL init failed', err) // TEMP debug
       return // no WebGL — the dashboard just goes without the burst
     }
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -207,6 +208,7 @@ export function BurstStage() {
     }
 
     const fire = (ev: BurstEvent): void => {
+      console.debug('[burst] stage.fire', ev, 'reduced=', reduced()) // TEMP debug
       if (reduced()) return
       const e = pool.find((x) => !x.active) ?? pool[0]
       // client coords -> centered world (y up); 1 unit == 1 px on z=0
@@ -237,9 +239,15 @@ export function BurstStage() {
     }
 
     const unsub = onBurst(fire)
+    // TEMP debug: confirms the stage mounted + WebGL is live, and gives a manual
+    // trigger. In the DevTools console run __burst() to fire one at screen center.
+    console.debug('[burst] stage ready', { w: window.innerWidth, h: window.innerHeight, depthRef })
+    ;(window as unknown as { __burst?: (c?: string) => void }).__burst = (c = '#35e0ff') =>
+      fire({ x: window.innerWidth / 2, y: window.innerHeight / 2, color: c })
 
     return () => {
       unsub()
+      delete (window as unknown as { __burst?: unknown }).__burst
       window.removeEventListener('resize', resize)
       if (raf) cancelAnimationFrame(raf)
       for (const e of pool) {
