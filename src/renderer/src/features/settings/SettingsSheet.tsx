@@ -35,6 +35,14 @@ import { BigButton, Dialog, FieldLabel, SegmentedControl, Sheet, Toggle } from '
 import { OskInput } from '../../components/Osk'
 import { PlusIcon } from '../../components/icons'
 import { initials, textOn } from '../../lib/format'
+import { useAccent } from '../../stores/accentStore'
+import {
+  chipTreatment,
+  ACCENT_STYLES,
+  ACCENT_STYLE_META,
+  HUD_ACCENTS,
+  type AccentStyle
+} from '../../lib/accent'
 import QRCode from 'qrcode'
 
 type Tab = 'family' | 'calendars' | 'chores' | 'general'
@@ -101,10 +109,18 @@ export function SettingsSheet() {
   )
 }
 
-function ColorGrid({ value, onChange }: { value: string; onChange: (color: string) => void }) {
+function ColorGrid({
+  value,
+  onChange,
+  palette = PERSON_COLORS
+}: {
+  value: string
+  onChange: (color: string) => void
+  palette?: readonly string[]
+}) {
   return (
     <div className="flex flex-wrap gap-2">
-      {PERSON_COLORS.map((c) => (
+      {palette.map((c) => (
         <button
           key={c}
           type="button"
@@ -113,6 +129,67 @@ function ColorGrid({ value, onChange }: { value: string; onChange: (color: strin
           style={{ backgroundColor: c }}
         />
       ))}
+    </div>
+  )
+}
+
+/** A single event chip rendered exactly as the calendar would, for live preview. */
+function AccentSample({ color, style, label = 'Soccer practice' }: { color: string; style: AccentStyle; label?: string }) {
+  const t = chipTreatment(color, style)
+  return (
+    <span className="inline-block rounded-xl px-3 py-2" style={t.style}>
+      <span className="text-[13px] font-extrabold" style={{ color: t.timeColor }}>
+        6:00
+      </span>
+      <span className="ml-2 text-[15px] font-bold" style={{ color: t.textColor }}>
+        {label}
+      </span>
+    </span>
+  )
+}
+
+/** Pick an event effect. With `onDefault`, adds a "Use default" tile (per-calendar override). */
+function EffectPicker({
+  color,
+  value,
+  isDefault = false,
+  onPick,
+  onDefault
+}: {
+  color: string
+  value: AccentStyle
+  isDefault?: boolean
+  onPick: (style: AccentStyle) => void
+  onDefault?: () => void
+}) {
+  const tile = (selected: boolean): string =>
+    `pressable rounded-2xl border-2 p-2 text-left transition-colors ${
+      selected ? 'border-ink' : 'border-line'
+    }`
+  return (
+    <div className="flex flex-wrap gap-2">
+      {onDefault && (
+        <button type="button" onClick={onDefault} className={`${tile(isDefault)} flex w-28 flex-col justify-between`}>
+          <span className="flex h-[38px] items-center justify-center">
+            <span className="rounded-lg bg-paper-deep px-3 py-1.5 text-[13px] font-extrabold text-ink-soft">Match</span>
+          </span>
+          <span className="mt-1 block text-center text-xs font-bold text-ink-faint">Use default</span>
+        </button>
+      )}
+      {ACCENT_STYLES.map((style) => {
+        const selected = !isDefault && value === style
+        const t = chipTreatment(color, style)
+        return (
+          <button key={style} type="button" onClick={() => onPick(style)} className={`${tile(selected)} w-28`}>
+            <span className="flex h-[38px] items-center justify-center rounded-lg" style={t.style}>
+              <span className="text-[13px] font-extrabold" style={{ color: t.textColor }}>
+                Aa
+              </span>
+            </span>
+            <span className="mt-1 block text-center text-xs font-bold text-ink">{ACCENT_STYLE_META[style].label}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }
@@ -411,23 +488,40 @@ function IcsSection() {
 function CalendarsTab() {
   const { data: calendars = [] } = useCalendars()
   const mutations = useCalendarMutations()
+  const defaultStyle = useAccent((s) => s.defaultStyle)
+  const setDefault = useAccent((s) => s.setDefault)
+  const byCalendar = useAccent((s) => s.byCalendar)
+  const setForCalendar = useAccent((s) => s.setForCalendar)
   const [editing, setEditing] = useState<CalendarDto | 'new' | null>(null)
   const [name, setName] = useState('')
-  const [color, setColor] = useState<string>(PERSON_COLORS[5])
+  const [color, setColor] = useState<string>(HUD_ACCENTS[0])
+  // null means "inherit the default effect" for this calendar
+  const [effect, setEffect] = useState<AccentStyle | null>(null)
   const manageable = calendars.filter((c) => c.provider !== 'ics')
 
   const openEditor = (c: CalendarDto | 'new'): void => {
     setEditing(c)
     setName(c === 'new' ? '' : c.name)
-    setColor(c === 'new' ? PERSON_COLORS[5] : c.color)
+    setColor(c === 'new' ? HUD_ACCENTS[0] : c.color)
+    setEffect(c === 'new' ? null : (byCalendar[c.id] ?? null))
   }
 
   const save = (): void => {
     if (!name.trim()) return
-    if (editing === 'new') mutations.create.mutate({ name: name.trim(), color })
-    else if (editing) mutations.update.mutate({ id: editing.id, name: name.trim(), color })
+    if (editing === 'new') {
+      mutations.create.mutate(
+        { name: name.trim(), color },
+        { onSuccess: (created) => effect && setForCalendar(created.id, effect) }
+      )
+    } else if (editing) {
+      mutations.update.mutate({ id: editing.id, name: name.trim(), color })
+      setForCalendar(editing.id, effect)
+    }
     setEditing(null)
   }
+
+  // effect shown in the dialog preview/picker: the override, else the global default
+  const dialogStyle: AccentStyle = effect ?? defaultStyle
 
   return (
     <div className="flex flex-col gap-6">
@@ -435,6 +529,13 @@ function CalendarsTab() {
       <PlaintextSecretsNotice />
       <GoogleSection />
       <IcsSection />
+      <div>
+        <FieldLabel>Default event style</FieldLabel>
+        <p className="mb-2 text-sm font-semibold text-ink-faint">
+          How events, agenda cards, and chores are drawn everywhere. Each calendar can override it below.
+        </p>
+        <EffectPicker color={HUD_ACCENTS[0]} value={defaultStyle} onPick={setDefault} />
+      </div>
       <div>
         <FieldLabel>Calendars on this display</FieldLabel>
         <div className="flex flex-col gap-2">
@@ -466,7 +567,12 @@ function CalendarsTab() {
         </div>
       </div>
 
-      <Dialog open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? 'Add calendar' : 'Edit calendar'}>
+      <Dialog
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        title={editing === 'new' ? 'Add calendar' : 'Edit calendar'}
+        wide
+      >
         <div className="flex flex-col gap-4">
           <div>
             <FieldLabel>Name</FieldLabel>
@@ -474,7 +580,23 @@ function CalendarsTab() {
           </div>
           <div>
             <FieldLabel>Color</FieldLabel>
-            <ColorGrid value={color} onChange={setColor} />
+            <ColorGrid value={color} onChange={setColor} palette={HUD_ACCENTS} />
+          </div>
+          <div>
+            <FieldLabel>Effect</FieldLabel>
+            <EffectPicker
+              color={color}
+              value={dialogStyle}
+              isDefault={effect === null}
+              onPick={setEffect}
+              onDefault={() => setEffect(null)}
+            />
+          </div>
+          <div>
+            <FieldLabel>Preview</FieldLabel>
+            <div className="rounded-2xl bg-paper-deep/40 p-3">
+              <AccentSample color={color} style={dialogStyle} label={name.trim() || 'Soccer practice'} />
+            </div>
           </div>
           <div className="mt-2 flex gap-3">
             {editing !== 'new' && editing && (

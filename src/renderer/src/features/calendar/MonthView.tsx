@@ -3,6 +3,7 @@ import { eachDay } from '@shared/dates'
 import { useUi, ZONE } from '../../stores/uiStore'
 import { occurrenceColor } from '../../lib/colors'
 import { chipTreatment } from '../../lib/accent'
+import { useAccentResolver } from '../../stores/accentStore'
 import { isToday } from '../../lib/format'
 import { useCalendarData, useViewRange } from './useCalendarData'
 
@@ -11,6 +12,7 @@ const MAX_PILLS = 3
 export function MonthView() {
   const range = useViewRange()
   const { byDay, peopleById, calendarsById } = useCalendarData(range)
+  const accentFor = useAccentResolver()
   const focusedDate = useUi((s) => s.focusedDate)
   const setFocusedDate = useUi((s) => s.setFocusedDate)
   const setView = useUi((s) => s.setView)
@@ -58,7 +60,7 @@ export function MonthView() {
               <span className="flex min-h-0 flex-col gap-1 overflow-hidden">
                 {occurrences.slice(0, MAX_PILLS).map((occ) => {
                   const color = occurrenceColor(occ, peopleById, calendarsById)
-                  const t = chipTreatment(color, 'outline', occ.allDay)
+                  const t = chipTreatment(color, accentFor(occ.calendarId), occ.allDay)
                   return (
                     <span
                       key={occ.key}

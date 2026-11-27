@@ -1,6 +1,7 @@
 import type { OccurrenceDto, PersonDto } from '@shared/types'
 import { formatTime } from '../../lib/format'
 import { chipTreatment } from '../../lib/accent'
+import { useAccentResolver } from '../../stores/accentStore'
 import { MapPinIcon, RepeatIcon } from '../../components/icons'
 
 export function PersonDots({ personIds, peopleById }: { personIds: string[]; peopleById: Map<string, PersonDto> }) {
@@ -37,7 +38,8 @@ export function EventCard({
   onTap: () => void
   size?: 'md' | 'lg'
 }) {
-  const t = chipTreatment(color, 'outline', occ.allDay)
+  const accentFor = useAccentResolver()
+  const t = chipTreatment(color, accentFor(occ.calendarId), occ.allDay)
   if (occ.allDay) {
     return (
       <button

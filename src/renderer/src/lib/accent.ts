@@ -10,6 +10,33 @@ export type AccentStyle = 'outline' | 'edge' | 'solid' | 'scanline'
 
 export const ACCENT_STYLES: AccentStyle[] = ['outline', 'edge', 'solid', 'scanline']
 
+/** Labels + one-line hints for the effect picker in Settings. */
+export const ACCENT_STYLE_META: Record<AccentStyle, { label: string; hint: string }> = {
+  outline: { label: 'Hologram', hint: 'Glowing hairline outline' },
+  edge: { label: 'Edge', hint: 'Colored left bar' },
+  solid: { label: 'Solid', hint: 'Filled block' },
+  scanline: { label: 'Scanline', hint: 'Outline with scan texture' }
+}
+
+/* HUD-themed swatches for the calendar color picker — vivid on the dark lab
+   background, drawn from the same family as the design tokens (cyan/azure/gold).
+   The family can still pick any of these per calendar; people keep their own
+   palette from the engine. */
+export const HUD_ACCENTS: string[] = [
+  '#35e0ff', // cyan (primary HUD)
+  '#1484ff', // azure / ember
+  '#5b8cff', // periwinkle
+  '#7c6bff', // violet
+  '#c061ff', // magenta
+  '#ff5db1', // pink
+  '#ff6b4a', // coral
+  '#ffbe3d', // gold / sun
+  '#9cff57', // lime
+  '#38e8a0', // emerald
+  '#2ad4c8', // teal
+  '#c7d4e0' // steel
+]
+
 function toRgb(hex: string): [number, number, number] {
   let h = hex.replace('#', '').trim()
   if (h.length === 3)

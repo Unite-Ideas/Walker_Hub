@@ -3,6 +3,8 @@ import { DateTime } from 'luxon'
 import type { DayChoreDto, PersonDto } from '@shared/types'
 import { useBalances, useChoreMutations, useChoresDay, usePeople } from '../../api/hooks'
 import { useUi, ZONE } from '../../stores/uiStore'
+import { useAccent } from '../../stores/accentStore'
+import { chipTreatment } from '../../lib/accent'
 import { initials, isToday, textOn } from '../../lib/format'
 import { CheckIcon, MoonIcon, SunIcon } from '../../components/icons'
 import { BigButton } from '../../components/ui'
@@ -29,6 +31,11 @@ function ChoreRow({
   canCheck: boolean
 }) {
   const mutations = useChoreMutations()
+  // chores wear the family's default event effect, in the kid's own color, so
+  // the chore board reads as the same system as the calendar chips
+  const defaultStyle = useAccent((s) => s.defaultStyle)
+  const t = chipTreatment(person.color, defaultStyle)
+  const solid = defaultStyle === 'solid'
   const toggle = (): void => {
     if (!canCheck) return
     if (chore.completed) mutations.uncomplete.mutate({ choreId: chore.choreId, date })
@@ -39,21 +46,25 @@ function ChoreRow({
       type="button"
       onClick={toggle}
       disabled={!canCheck}
-      className={`pressable flex w-full items-center gap-3 rounded-2xl bg-card p-3 text-left shadow-card disabled:opacity-60 ${
+      className={`pressable flex w-full items-center gap-3 rounded-2xl p-3 text-left disabled:opacity-60 ${
         chore.completed ? 'opacity-75' : ''
       }`}
+      style={t.style}
     >
       <span
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] transition-colors"
         style={{
-          borderColor: person.color,
-          backgroundColor: chore.completed ? person.color : 'transparent'
+          borderColor: solid ? t.textColor : person.color,
+          backgroundColor: chore.completed ? (solid ? t.textColor : person.color) : 'transparent'
         }}
       >
-        {chore.completed && <CheckIcon size={24} className="animate-pop" style={{ color: textOn(person.color) }} />}
+        {chore.completed && (
+          <CheckIcon size={24} className="animate-pop" style={{ color: solid ? person.color : textOn(person.color) }} />
+        )}
       </span>
       <span
         className={`min-w-0 flex-1 truncate text-lg font-bold ${chore.completed ? 'text-ink-faint line-through' : ''}`}
+        style={chore.completed ? undefined : { color: t.textColor }}
       >
         {chore.title}
       </span>
