@@ -94,7 +94,7 @@ export function HomeView() {
                 data-tile-type={tile.type}
                 style={grid.tileStyle(tile)}
                 onClick={() => navTarget && setView(navTarget)}
-                className={`animate-rise rounded-card bg-card p-4 text-left shadow-card ${navTarget ? 'pressable' : 'cursor-default'} overflow-hidden`}
+                className={`animate-rise hud-frame rounded-card bg-card p-4 text-left shadow-card ${navTarget ? 'pressable' : 'cursor-default'} overflow-hidden`}
               >
                 <TileBody tile={tile} compact={compact} />
               </button>

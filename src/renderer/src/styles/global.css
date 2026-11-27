@@ -133,6 +133,30 @@ body::before {
   animation: pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+/* HUD corner brackets, painted on the element's own background so a
+   parent overflow-hidden never clips them. Apply to panels and tiles. */
+@utility hud-frame {
+  --hf-len: 15px;
+  --hf-col: rgba(53, 224, 255, 0.5);
+  --hf-off: 7px;
+  background-image:
+    linear-gradient(var(--hf-col), var(--hf-col)), linear-gradient(var(--hf-col), var(--hf-col)),
+    linear-gradient(var(--hf-col), var(--hf-col)), linear-gradient(var(--hf-col), var(--hf-col)),
+    linear-gradient(var(--hf-col), var(--hf-col)), linear-gradient(var(--hf-col), var(--hf-col)),
+    linear-gradient(var(--hf-col), var(--hf-col)), linear-gradient(var(--hf-col), var(--hf-col));
+  background-repeat: no-repeat;
+  background-size:
+    var(--hf-len) 2px, 2px var(--hf-len),
+    var(--hf-len) 2px, 2px var(--hf-len),
+    var(--hf-len) 2px, 2px var(--hf-len),
+    var(--hf-len) 2px, 2px var(--hf-len);
+  background-position:
+    top var(--hf-off) left var(--hf-off), top var(--hf-off) left var(--hf-off),
+    top var(--hf-off) right var(--hf-off), top var(--hf-off) right var(--hf-off),
+    bottom var(--hf-off) left var(--hf-off), bottom var(--hf-off) left var(--hf-off),
+    bottom var(--hf-off) right var(--hf-off), bottom var(--hf-off) right var(--hf-off);
+}
+
 /* on-screen keyboard theme */
 .osl-keyboard.simple-keyboard {
   background: transparent;
