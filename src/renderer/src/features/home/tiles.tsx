@@ -25,6 +25,7 @@ import { SLOT_META } from '../meals/Meals'
 import { ZONE } from '../../stores/uiStore'
 import { formatTime, initials, textOn } from '../../lib/format'
 import { occurrenceColor } from '../../lib/colors'
+import { weatherQuip } from '../../lib/weatherQuips'
 import { CheckIcon } from '../../components/icons'
 
 export interface TileProps {
@@ -133,24 +134,35 @@ export function WeatherTile({ tile, compact }: TileProps) {
   if (!settings?.weather) return <Placeholder>Set a location in Settings → General</Placeholder>
   if (!weather) return <Placeholder>Loading forecast…</Placeholder>
   const Icon = weatherIcon(weather.code, weather.isDay)
-  const showForecast = tile.w >= 3 && !compact
+  const showForecast = tile.w >= 2 && !compact
+  // how many upcoming days fit — roughly two per grid column of width
+  const upcoming = weather.daily.slice(1, Math.max(3, tile.w * 2))
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <div className="flex flex-1 items-center justify-center gap-3">
-        <Icon size={compact ? 34 : 44} className="text-ember-deep" />
-        <span className={`font-display ${compact ? 'text-4xl' : 'text-5xl'}`}>{weather.temperature}°</span>
+      <div className="flex flex-1 flex-col items-center justify-center gap-1">
+        <div className="flex items-center gap-3">
+          <Icon size={compact ? 34 : 44} className="text-ember-deep" />
+          <span className={`font-display ${compact ? 'text-4xl' : 'text-5xl'}`}>{weather.temperature}°</span>
+        </div>
+        {!compact && (
+          <span className="max-w-full truncate px-2 text-center font-mono text-[11px] tracking-wide text-ember-deep uppercase">
+            {weatherQuip(weather)}
+          </span>
+        )}
       </div>
       {showForecast && (
         <div className="flex shrink-0 justify-around pb-1">
-          {weather.daily.slice(0, 4).map((d, i) => {
+          {upcoming.map((d) => {
             const DayIcon = weatherIcon(d.code, true)
             return (
               <span key={d.date} className="flex flex-col items-center gap-0.5">
                 <span className="text-[10px] font-extrabold text-ink-faint uppercase">
-                  {i === 0 ? 'Now' : DateTime.fromISO(d.date).toFormat('ccc')}
+                  {DateTime.fromISO(d.date).toFormat('ccc')}
                 </span>
                 <DayIcon size={16} className="text-ember-deep" />
-                <span className="text-xs font-bold">{d.high}°</span>
+                <span className="text-xs font-bold">
+                  {d.high}°<span className="text-ink-faint"> {d.low}°</span>
+                </span>
               </span>
             )
           })}

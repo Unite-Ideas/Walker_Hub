@@ -1,6 +1,7 @@
 import { useState, type ComponentType, type SVGProps } from 'react'
 import { DateTime } from 'luxon'
 import { useWeather } from '../../api/hooks'
+import { weatherQuip } from '../../lib/weatherQuips'
 import { Dialog } from '../../components/ui'
 import {
   CloudIcon,
@@ -32,21 +33,28 @@ export function WeatherButton() {
   const [open, setOpen] = useState(false)
   if (!weather) return null
   const Icon = weatherIcon(weather.code, weather.isDay)
+  const quip = weatherQuip(weather)
 
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="pressable flex items-center gap-2 rounded-2xl px-3 py-1.5 hover:bg-paper-deep/70"
+        className="pressable flex items-center gap-3 rounded-2xl px-3 py-1.5 hover:bg-paper-deep/70"
         aria-label="Weather forecast"
       >
-        <Icon size={34} className="text-ember-deep" />
-        <span className="font-display text-3xl leading-none">{weather.temperature}°</span>
-        {/* hidden on narrow displays — the tap-for-forecast dialog still has all 5 days */}
+        <Icon size={34} className="shrink-0 text-ember-deep" />
+        <span className="flex flex-col items-start leading-none">
+          <span className="font-display text-3xl">{weather.temperature}°</span>
+          {/* HUD readout — the sci-fi condition quip */}
+          <span className="mt-1 max-w-[9rem] truncate font-mono text-[11px] tracking-wide text-ember-deep uppercase min-[1500px]:max-w-[14rem]">
+            {quip}
+          </span>
+        </span>
+        {/* the whole upcoming week, inline on wide displays; narrow falls back to the popup */}
         {weather.daily.length > 1 && (
-          <span className="ml-1 hidden items-center gap-2.5 border-l border-ink-faint/30 pl-3 min-[1500px]:flex">
-            {weather.daily.slice(1, 3).map((d) => {
+          <span className="ml-1 hidden items-stretch gap-2.5 border-l border-ink-faint/30 pl-3 min-[1500px]:flex">
+            {weather.daily.slice(1).map((d) => {
               const DayIcon = weatherIcon(d.code, true)
               return (
                 <span key={d.date} className="flex flex-col items-center gap-0.5">
@@ -65,7 +73,14 @@ export function WeatherButton() {
       </button>
 
       <Dialog open={open} onClose={() => setOpen(false)} title={weather.label}>
-        <div className="grid grid-cols-5 gap-2">
+        <div className="mb-4 flex items-center gap-3 rounded-2xl bg-paper-deep/50 px-4 py-3">
+          <Icon size={30} className="shrink-0 text-ember-deep" />
+          <span className="min-w-0">
+            <span className="font-display text-2xl">{weather.temperature}°</span>
+            <span className="mt-0.5 block font-mono text-sm tracking-wide text-ember-deep uppercase">{quip}</span>
+          </span>
+        </div>
+        <div className="grid grid-cols-7 gap-2">
           {weather.daily.map((d, i) => {
             const DayIcon = weatherIcon(d.code, true)
             return (
@@ -73,7 +88,7 @@ export function WeatherButton() {
                 <span className="text-sm font-extrabold text-ink-faint uppercase">
                   {i === 0 ? 'Today' : DateTime.fromISO(d.date).toFormat('ccc')}
                 </span>
-                <DayIcon size={30} className="text-ember-deep" />
+                <DayIcon size={28} className="text-ember-deep" />
                 <span className="text-lg font-bold">{d.high}°</span>
                 <span className="text-base font-bold text-ink-faint">{d.low}°</span>
                 {d.precipProb !== null && d.precipProb > 20 && (

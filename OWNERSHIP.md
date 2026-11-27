@@ -36,6 +36,14 @@ Because our changes live in the renderer he rarely touches, his engine updates
 usually merge clean. Where they do conflict, git shows the exact line, so a break
 is always located, never a mystery.
 
+## Our patches to his engine (keep this list short)
+
+Deliberate edits inside his zone. If upstream touches the same line, expect a
+conflict here, and that is the point: these are the only places a pull can bite.
+
+- `src/main/services/weatherService.ts` — Open-Meteo `forecast_days=5` → `7`,
+  so the header and weather tile can show a full week.
+
 ## Rules
 
 - **Never run `npm audit fix --force`.** It yanks his pinned Electron, electron-builder,
