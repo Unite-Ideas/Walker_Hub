@@ -1,5 +1,6 @@
 import type { OccurrenceDto, PersonDto } from '@shared/types'
-import { formatTime, textOn } from '../../lib/format'
+import { formatTime } from '../../lib/format'
+import { chipTreatment } from '../../lib/accent'
 import { MapPinIcon, RepeatIcon } from '../../components/icons'
 
 export function PersonDots({ personIds, peopleById }: { personIds: string[]; peopleById: Map<string, PersonDto> }) {
@@ -36,15 +37,16 @@ export function EventCard({
   onTap: () => void
   size?: 'md' | 'lg'
 }) {
+  const t = chipTreatment(color, 'outline', occ.allDay)
   if (occ.allDay) {
     return (
       <button
         type="button"
         onClick={onTap}
-        className={`pressable flex w-full items-center gap-2 rounded-xl px-3 text-left font-bold shadow-card ${
+        className={`pressable flex w-full items-center gap-2 rounded-xl px-3 text-left font-bold ${
           size === 'lg' ? 'min-h-14 text-lg' : 'min-h-11 text-[15px]'
         }`}
-        style={{ backgroundColor: color, color: textOn(color) }}
+        style={{ ...t.style, color: t.textColor }}
       >
         <span className="truncate">{occ.title}</span>
         {occ.isRecurring && <RepeatIcon size={14} className="shrink-0 opacity-70" />}
@@ -55,19 +57,19 @@ export function EventCard({
     <button
       type="button"
       onClick={onTap}
-      className={`pressable w-full rounded-xl bg-card text-left shadow-card ${
-        size === 'lg' ? 'p-4' : 'px-3 py-2'
-      }`}
-      style={{ borderLeft: `5px solid ${color}` }}
+      className={`pressable w-full rounded-xl text-left ${size === 'lg' ? 'p-4' : 'px-3 py-2'}`}
+      style={t.style}
     >
       <div className="flex items-center gap-1.5">
-        <span className={`font-extrabold ${size === 'lg' ? 'text-base' : 'text-[13px]'}`} style={{ color }}>
+        <span className={`font-extrabold ${size === 'lg' ? 'text-base' : 'text-[13px]'}`} style={{ color: t.timeColor }}>
           {formatTime(occ.start, timeFormat)}
         </span>
         {occ.isRecurring && <RepeatIcon size={13} className="shrink-0 text-ink-faint" />}
         <PersonDots personIds={occ.personIds} peopleById={peopleById} />
       </div>
-      <div className={`truncate font-bold text-ink ${size === 'lg' ? 'text-xl' : 'text-[15px]'}`}>{occ.title}</div>
+      <div className={`truncate font-bold ${size === 'lg' ? 'text-xl' : 'text-[15px]'}`} style={{ color: t.textColor }}>
+        {occ.title}
+      </div>
       {size === 'lg' && occ.location && (
         <div className="mt-1 flex items-center gap-1 text-sm font-semibold text-ink-soft">
           <MapPinIcon size={14} />

@@ -2,7 +2,8 @@ import { DateTime } from 'luxon'
 import { eachDay } from '@shared/dates'
 import { useUi, ZONE } from '../../stores/uiStore'
 import { occurrenceColor } from '../../lib/colors'
-import { isToday, textOn } from '../../lib/format'
+import { chipTreatment } from '../../lib/accent'
+import { isToday } from '../../lib/format'
 import { useCalendarData, useViewRange } from './useCalendarData'
 
 const MAX_PILLS = 3
@@ -57,15 +58,12 @@ export function MonthView() {
               <span className="flex min-h-0 flex-col gap-1 overflow-hidden">
                 {occurrences.slice(0, MAX_PILLS).map((occ) => {
                   const color = occurrenceColor(occ, peopleById, calendarsById)
+                  const t = chipTreatment(color, 'outline', occ.allDay)
                   return (
                     <span
                       key={occ.key}
                       className="truncate rounded-md px-1.5 py-0.5 text-xs font-bold"
-                      style={
-                        occ.allDay
-                          ? { backgroundColor: color, color: textOn(color) }
-                          : { backgroundColor: 'transparent', color: 'var(--color-ink)', borderLeft: `3px solid ${color}` }
-                      }
+                      style={{ ...t.style, color: t.textColor }}
                     >
                       {occ.title}
                     </span>
