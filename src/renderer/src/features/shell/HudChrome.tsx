@@ -44,27 +44,11 @@ export function HudBackground() {
 
     const frame = (t: number): void => {
       cx.clearRect(0, 0, w, h)
-      // faint grid
-      cx.strokeStyle = 'rgba(53,224,255,0.05)'
-      cx.lineWidth = 1
-      const g = 64
-      for (let x = 0; x < w; x += g) {
-        cx.beginPath()
-        cx.moveTo(x, 0)
-        cx.lineTo(x, h)
-        cx.stroke()
-      }
-      for (let y = 0; y < h; y += g) {
-        cx.beginPath()
-        cx.moveTo(0, y)
-        cx.lineTo(w, y)
-        cx.stroke()
-      }
       // sweeping scan line (clear vertical motion)
       const sy = ((t / 8) % (h + 160)) - 80
       const grad = cx.createLinearGradient(0, sy - 70, 0, sy + 70)
       grad.addColorStop(0, 'rgba(53,224,255,0)')
-      grad.addColorStop(0.5, 'rgba(53,224,255,0.09)')
+      grad.addColorStop(0.5, 'rgba(53,224,255,0.14)')
       grad.addColorStop(1, 'rgba(53,224,255,0)')
       cx.fillStyle = grad
       cx.fillRect(0, sy - 70, w, 140)
@@ -113,7 +97,7 @@ export function HudBackground() {
     <canvas
       ref={ref}
       aria-hidden
-      style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', zIndex: -1, pointerEvents: 'none' }}
+      style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', zIndex: 20, pointerEvents: 'none' }}
     />
   )
 }
