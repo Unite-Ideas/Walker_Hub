@@ -84,20 +84,26 @@ interface Emitter {
 }
 
 export function BurstStage() {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const containerRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
+    const container = containerRef.current
+    if (!container) return
 
     let renderer: THREE.WebGLRenderer
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
+      // let three create its own canvas each mount — StrictMode remounts the
+      // effect in dev, and reusing one canvas's context across mounts renders
+      // nothing on the second pass
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true })
     } catch {
       return // no WebGL — the dashboard just goes without the burst
     }
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     renderer.setPixelRatio(dpr)
+    renderer.domElement.style.width = '100%'
+    renderer.domElement.style.height = '100%'
+    container.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 100000)
@@ -245,14 +251,9 @@ export function BurstStage() {
       }
       flashTex.dispose()
       renderer.dispose()
+      renderer.domElement.remove()
     }
   }, [])
 
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden
-      className="pointer-events-none fixed inset-0 z-[60] h-full w-full"
-    />
-  )
+  return <div ref={containerRef} aria-hidden className="pointer-events-none fixed inset-0 z-[60]" />
 }
