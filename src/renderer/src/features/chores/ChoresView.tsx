@@ -45,7 +45,6 @@ function ChoreRow({
       mutations.complete.mutate({ choreId: chore.choreId, date })
       // detonate a 3D particle burst from the checkbox, in the kid's color
       const r = checkRef.current?.getBoundingClientRect()
-      console.log('[burst] chore complete', { rect: r, color: person.color }) // TEMP debug
       if (r) fireBurst(r.left + r.width / 2, r.top + r.height / 2, person.color)
     }
   }

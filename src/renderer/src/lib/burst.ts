@@ -19,7 +19,5 @@ export function onBurst(l: Listener): () => void {
 
 /** Fire a burst at viewport coords (clientX/clientY). */
 export function fireBurst(x: number, y: number, color: string): void {
-  // TEMP debug: tells us whether a trigger reached the bus and if anyone is listening
-  console.log('[burst] fireBurst', { x, y, color, listeners: listeners.size })
   for (const l of listeners) l({ x, y, color })
 }
