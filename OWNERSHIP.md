@@ -1,0 +1,45 @@
+# Ownership and the upstream boundary
+
+Walker Hub is our product, built on the OpenSkyLight engine (MIT, by lowerygt).
+This file is the line between his code, ours, and how we take his updates without
+surprise breakage.
+
+## The three zones
+
+- **Upstream (his): the engine.** `src/main/**` (Google Calendar sync, SQLite
+  database, kiosk, auto-update) and `src/shared/**` (the typed IPC contract).
+  We keep these as close to upstream as possible and change them rarely, on
+  purpose. Treat as vendored.
+- **Ours: the experience.** `src/renderer/**` (the entire UI) plus any new
+  folders we add. This is where Walker Hub's identity lives. Change freely.
+- **The seam (ours, the one bridge to his):** `src/renderer/src/api/hub.ts`
+  (added when we start the UI). Every call from our UI into his engine goes
+  through this one adapter. If his IPC contract changes, only this file breaks,
+  and `npm run typecheck` points right at it.
+
+## Taking his updates (opt-in, never automatic)
+
+Upstream is a git remote. We pull deliberately, never on a schedule.
+
+```
+git remote add upstream https://github.com/lowerygt/OpenSkyLight.git   # once per clone
+git fetch upstream
+git log --oneline main..upstream/main      # review exactly what he changed
+git merge upstream/main                      # on a branch, then test
+npm run typecheck                            # tripwire: fails loudly if his API moved under us
+npm test
+```
+
+Because our changes live in the renderer he rarely touches, his engine updates
+usually merge clean. Where they do conflict, git shows the exact line, so a break
+is always located, never a mystery.
+
+## Rules
+
+- **Never run `npm audit fix --force`.** It yanks his pinned Electron, electron-builder,
+  vitest, drizzle, and zod to new major versions and breaks the build. Dependency
+  bumps (especially Electron) come from upstream, pulled and tested deliberately.
+- Our UI talks to the engine **only through the adapter seam**, never by reaching
+  into `src/main` internals.
+- Our commits carry our own messages and footer. His history stays his. `git blame`
+  always shows who wrote what line.
