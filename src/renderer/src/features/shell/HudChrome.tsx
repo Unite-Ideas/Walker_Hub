@@ -19,7 +19,7 @@ export function HudBackground() {
     let raf = 0
     let w = 0
     let h = 0
-    const dots: { x: number; y: number; s: number; v: number }[] = []
+    const dots: { x: number; y: number; s: number; v: number; tw: number; ph: number }[] = []
 
     const resize = (): void => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -34,7 +34,9 @@ export function HudBackground() {
             x: Math.random() * w,
             y: Math.random() * h,
             s: Math.random() * 1.8 + 0.6,
-            v: Math.random() * 0.8 + 0.4
+            v: Math.random() * 0.8 + 0.4,
+            tw: Math.random() * 0.003 + 0.001,
+            ph: Math.random() * Math.PI * 2
           })
         }
       }
@@ -44,14 +46,19 @@ export function HudBackground() {
 
     const frame = (t: number): void => {
       cx.clearRect(0, 0, w, h)
-      // sweeping scan line (clear vertical motion)
-      const sy = ((t / 8) % (h + 160)) - 80
-      const grad = cx.createLinearGradient(0, sy - 70, 0, sy + 70)
-      grad.addColorStop(0, 'rgba(53,224,255,0)')
-      grad.addColorStop(0.5, 'rgba(53,224,255,0.055)')
-      grad.addColorStop(1, 'rgba(53,224,255,0)')
-      cx.fillStyle = grad
-      cx.fillRect(0, sy - 70, w, 140)
+      // intermittent scan line: ~20s sweep, then ~30s rest
+      const SCAN_PERIOD = 50000
+      const SCAN_SWEEP = 20000
+      const sp = t % SCAN_PERIOD
+      if (sp < SCAN_SWEEP) {
+        const sy = -80 + (sp / SCAN_SWEEP) * (h + 160)
+        const grad = cx.createLinearGradient(0, sy - 70, 0, sy + 70)
+        grad.addColorStop(0, 'rgba(53,224,255,0)')
+        grad.addColorStop(0.5, 'rgba(53,224,255,0.06)')
+        grad.addColorStop(1, 'rgba(53,224,255,0)')
+        cx.fillStyle = grad
+        cx.fillRect(0, sy - 70, w, 140)
+      }
 
       // orbiting corner reticle (bottom-right)
       const ox = w - 150
@@ -71,17 +78,36 @@ export function HudBackground() {
       cx.arc(0, 0, 94, t / 1400, t / 1400 + 2.2)
       cx.stroke()
       cx.restore()
-      // drifting particles
-      cx.fillStyle = 'rgba(53,224,255,0.55)'
-      cx.globalAlpha = 0.45
+      // star-like particles: drift up, twinkle, soft glow, occasional flare
       for (const d of dots) {
         d.y -= d.v
-        if (d.y < -4) d.y = h + 4
+        if (d.y < -10) {
+          d.y = h + 10
+          d.x = Math.random() * w
+        }
+        const tw = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * d.tw + d.ph))
+        cx.save()
+        cx.globalAlpha = tw * 0.7
+        cx.shadowBlur = 9 * tw
+        cx.shadowColor = '#7fe3ff'
+        cx.fillStyle = '#d4f4ff'
         cx.beginPath()
         cx.arc(d.x, d.y, d.s, 0, Math.PI * 2)
         cx.fill()
+        if (tw > 0.78) {
+          cx.globalAlpha = (tw - 0.78) * 2.6
+          cx.strokeStyle = '#eafbff'
+          cx.lineWidth = 1
+          const fl = d.s * 4.5 * tw
+          cx.beginPath()
+          cx.moveTo(d.x - fl, d.y)
+          cx.lineTo(d.x + fl, d.y)
+          cx.moveTo(d.x, d.y - fl)
+          cx.lineTo(d.x, d.y + fl)
+          cx.stroke()
+        }
+        cx.restore()
       }
-      cx.globalAlpha = 1
       raf = requestAnimationFrame(frame)
     }
 
