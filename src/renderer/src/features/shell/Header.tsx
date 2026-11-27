@@ -5,6 +5,7 @@ import { useUi, ZONE } from '../../stores/uiStore'
 import { SegmentedControl, IconButton } from '../../components/ui'
 import { ChevronLeftIcon, ChevronRightIcon, GearIcon, PlusIcon } from '../../components/icons'
 import { WeatherButton } from '../weather/WeatherHeader'
+import { ArcReactor } from './HudChrome'
 import { initials, textOn } from '../../lib/format'
 import type { CalendarViewKind } from '@shared/types'
 
@@ -48,6 +49,7 @@ export function Header() {
   const timeFormat = settings?.timeFormat ?? '12h'
   return (
     <header className="flex items-center gap-2 px-4 pt-5 pb-4 min-[1500px]:gap-3 min-[1500px]:px-5">
+      <ArcReactor />
       {/* Today + a big clock (the header is the only clock since the home
           screen dropped its clock tile); scales down so everything still
           fits on 1280-wide displays */}

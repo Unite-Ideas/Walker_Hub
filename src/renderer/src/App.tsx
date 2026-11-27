@@ -4,6 +4,7 @@ import { useTheme } from './lib/useTheme'
 import { useUi } from './stores/uiStore'
 import { HomeView } from './features/home/HomeView'
 import { Header, Fab } from './features/shell/Header'
+import { HudBackground } from './features/shell/HudChrome'
 import { Toasts } from './features/shell/Toasts'
 import { UpdateBanner } from './features/shell/UpdateBanner'
 import { WeekView } from './features/calendar/WeekView'
@@ -41,6 +42,7 @@ export default function App() {
 
   return (
     <div className="flex h-full flex-col" data-app-ready={ready ? 'true' : undefined}>
+      <HudBackground />
       <Header />
       <main className="min-h-0 flex-1">
         {view === 'home' && <HomeView />}
