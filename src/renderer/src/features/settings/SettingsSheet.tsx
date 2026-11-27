@@ -543,10 +543,11 @@ function ChoresTab() {
 
   const [editingChore, setEditingChore] = useState<ChoreDto | 'new' | null>(null)
   const [choreTitle, setChoreTitle] = useState('')
-  const [chorePerson, setChorePerson] = useState<string | null>(null)
+  const [chorePeople, setChorePeople] = useState<string[]>([])
   const [choreStars, setChoreStars] = useState(1)
   const [schedule, setSchedule] = useState<ScheduleKind>('daily')
   const [weekdays, setWeekdays] = useState<number[]>([])
+  const [weekInterval, setWeekInterval] = useState(1)
   const [routine, setRoutine] = useState<'any' | 'morning' | 'evening'>('any')
 
   const [editingReward, setEditingReward] = useState<RewardDto | 'new' | null>(null)
@@ -557,38 +558,49 @@ function ChoresTab() {
     setEditingChore(c)
     if (c === 'new') {
       setChoreTitle('')
-      setChorePerson(people[0]?.id ?? null)
+      setChorePeople(people[0] ? [people[0].id] : [])
       setChoreStars(1)
       setSchedule('daily')
       setWeekdays([])
+      setWeekInterval(1)
       setRoutine('any')
     } else {
       setChoreTitle(c.title)
-      setChorePerson(c.personId)
+      setChorePeople([c.personId])
       setChoreStars(c.starsValue)
       setSchedule(scheduleOf(c.recurrence))
       setWeekdays(c.recurrence?.byWeekdays ?? [])
+      setWeekInterval(c.recurrence?.interval ?? 1)
       setRoutine(c.routine ?? 'any')
     }
   }
 
   const saveChore = (): void => {
-    if (!choreTitle.trim() || !chorePerson) return
+    if (!choreTitle.trim() || chorePeople.length === 0) return
     const recurrence: RecurrenceInput | null =
       schedule === 'once'
         ? null
         : schedule === 'daily'
           ? { freq: 'daily' }
-          : { freq: 'weekly', byWeekdays: weekdays.length > 0 ? weekdays : [0] }
-    const common = {
+          : {
+              freq: 'weekly',
+              byWeekdays: weekdays.length > 0 ? weekdays : [0],
+              ...(weekInterval > 1 ? { interval: weekInterval } : {})
+            }
+    const base = {
       title: choreTitle.trim(),
-      personId: chorePerson,
       starsValue: choreStars,
       recurrence,
       routine: routine === 'any' ? null : routine
     }
-    if (editingChore === 'new') choreMutations.create.mutate(common)
-    else if (editingChore) choreMutations.update.mutate({ id: editingChore.id, ...common })
+    if (editingChore === 'new') {
+      // one chore record per selected person (ChoreDto.personId is single)
+      for (const personId of chorePeople) choreMutations.create.mutate({ ...base, personId })
+    } else if (editingChore) {
+      // keep editing the existing record for the first person; spin up new ones for any added
+      choreMutations.update.mutate({ id: editingChore.id, ...base, personId: chorePeople[0] })
+      for (const personId of chorePeople.slice(1)) choreMutations.create.mutate({ ...base, personId })
+    }
     setEditingChore(null)
   }
 
@@ -690,6 +702,7 @@ function ChoresTab() {
         open={editingChore !== null}
         onClose={() => setEditingChore(null)}
         title={editingChore === 'new' ? 'Add chore' : 'Edit chore'}
+        wide
       >
         <div className="flex flex-col gap-4">
           <div>
@@ -697,15 +710,17 @@ function ChoresTab() {
             <OskInput value={choreTitle} onChange={setChoreTitle} placeholder="e.g. Make your bed" autoFocus={editingChore === 'new'} />
           </div>
           <div>
-            <FieldLabel>Who</FieldLabel>
+            <FieldLabel>Who{chorePeople.length > 1 ? ` · ${chorePeople.length} selected` : ''}</FieldLabel>
             <div className="flex flex-wrap gap-2">
               {people.map((p) => {
-                const on = chorePerson === p.id
+                const on = chorePeople.includes(p.id)
                 return (
                   <button
                     key={p.id}
                     type="button"
-                    onClick={() => setChorePerson(p.id)}
+                    onClick={() =>
+                      setChorePeople(on ? chorePeople.filter((id) => id !== p.id) : [...chorePeople, p.id])
+                    }
                     className={`pressable rounded-full border-2 px-4 py-2 text-base font-bold ${
                       on ? 'border-transparent' : 'border-line bg-card text-ink-soft'
                     }`}
@@ -716,6 +731,11 @@ function ChoresTab() {
                 )
               })}
             </div>
+            {editingChore === 'new' && chorePeople.length > 1 && (
+              <p className="mt-1.5 text-sm font-semibold text-ink-faint">
+                Creates the same chore for each person selected.
+              </p>
+            )}
           </div>
           <div className="flex items-end gap-6">
             <div>
@@ -747,23 +767,38 @@ function ChoresTab() {
               ]}
             />
             {schedule === 'weekly' && (
-              <div className="mt-3 flex gap-2">
-                {WEEKDAY_SHORT.map((label, i) => {
-                  const on = weekdays.includes(i)
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => setWeekdays(on ? weekdays.filter((d) => d !== i) : [...weekdays, i])}
-                      className={`pressable flex h-11 w-11 items-center justify-center rounded-full text-base font-extrabold ${
-                        on ? 'bg-ember text-white' : 'bg-paper-deep text-ink-soft'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  )
-                })}
-              </div>
+              <>
+                <div className="mt-3 flex gap-2">
+                  {WEEKDAY_SHORT.map((label, i) => {
+                    const on = weekdays.includes(i)
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setWeekdays(on ? weekdays.filter((d) => d !== i) : [...weekdays, i])}
+                        className={`pressable flex h-11 w-11 items-center justify-center rounded-full text-base font-extrabold ${
+                          on ? 'bg-ember text-white' : 'bg-paper-deep text-ink-soft'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    )
+                  })}
+                </div>
+                <div className="mt-3">
+                  <FieldLabel>How often</FieldLabel>
+                  <SegmentedControl
+                    value={String(weekInterval)}
+                    onChange={(v) => setWeekInterval(Number(v))}
+                    options={[
+                      { value: '1', label: 'Every week' },
+                      { value: '2', label: 'Every other' },
+                      { value: '3', label: 'Every 3rd' },
+                      { value: '4', label: 'Every 4th' }
+                    ]}
+                  />
+                </div>
+              </>
             )}
           </div>
           <div className="mt-1 flex gap-3">
@@ -782,7 +817,7 @@ function ChoresTab() {
             <BigButton variant="ghost" onClick={() => setEditingChore(null)}>
               Cancel
             </BigButton>
-            <BigButton onClick={saveChore} disabled={!choreTitle.trim() || !chorePerson}>
+            <BigButton onClick={saveChore} disabled={!choreTitle.trim() || chorePeople.length === 0}>
               Save
             </BigButton>
           </div>
