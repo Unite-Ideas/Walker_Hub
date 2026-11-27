@@ -29,12 +29,12 @@ export function HudBackground() {
       cv.height = Math.floor(h * dpr)
       cx.setTransform(dpr, 0, 0, dpr, 0, 0)
       if (dots.length === 0) {
-        for (let i = 0; i < 46; i++) {
+        for (let i = 0; i < 60; i++) {
           dots.push({
             x: Math.random() * w,
             y: Math.random() * h,
-            s: Math.random() * 1.6 + 0.4,
-            v: Math.random() * 0.25 + 0.05
+            s: Math.random() * 1.8 + 0.6,
+            v: Math.random() * 0.8 + 0.4
           })
         }
       }
@@ -60,27 +60,36 @@ export function HudBackground() {
         cx.lineTo(w, y)
         cx.stroke()
       }
+      // sweeping scan line (clear vertical motion)
+      const sy = ((t / 8) % (h + 160)) - 80
+      const grad = cx.createLinearGradient(0, sy - 70, 0, sy + 70)
+      grad.addColorStop(0, 'rgba(53,224,255,0)')
+      grad.addColorStop(0.5, 'rgba(53,224,255,0.09)')
+      grad.addColorStop(1, 'rgba(53,224,255,0)')
+      cx.fillStyle = grad
+      cx.fillRect(0, sy - 70, w, 140)
+
       // orbiting corner reticle (bottom-right)
       const ox = w - 150
       const oy = h - 140
       cx.save()
       cx.translate(ox, oy)
-      cx.strokeStyle = 'rgba(53,224,255,0.16)'
-      cx.lineWidth = 1.5
+      cx.strokeStyle = 'rgba(53,224,255,0.28)'
+      cx.lineWidth = 2
       cx.beginPath()
-      cx.arc(0, 0, 76, t / 2200, t / 2200 + 5)
+      cx.arc(0, 0, 76, t / 1100, t / 1100 + 5)
       cx.stroke()
       cx.beginPath()
-      cx.arc(0, 0, 56, -t / 1700, -t / 1700 + 3.6)
+      cx.arc(0, 0, 56, -t / 850, -t / 850 + 3.6)
       cx.stroke()
-      cx.strokeStyle = 'rgba(255,190,61,0.14)'
+      cx.strokeStyle = 'rgba(255,190,61,0.22)'
       cx.beginPath()
-      cx.arc(0, 0, 94, t / 2800, t / 2800 + 2.2)
+      cx.arc(0, 0, 94, t / 1400, t / 1400 + 2.2)
       cx.stroke()
       cx.restore()
       // drifting particles
-      cx.fillStyle = 'rgba(53,224,255,0.5)'
-      cx.globalAlpha = 0.4
+      cx.fillStyle = 'rgba(53,224,255,0.6)'
+      cx.globalAlpha = 0.6
       for (const d of dots) {
         d.y -= d.v
         if (d.y < -4) d.y = h + 4
@@ -144,7 +153,7 @@ export function ArcReactor({ size = 54 }: { size?: number }) {
       cx.globalAlpha = 0.85
       cx.lineWidth = 3.5 * k
       for (let i = 0; i < 8; i++) {
-        const a = t / 560 + (i / 8) * Math.PI * 2
+        const a = t / 1120 + (i / 8) * Math.PI * 2
         cx.beginPath()
         cx.moveTo(Math.cos(a) * 19 * k, Math.sin(a) * 19 * k)
         cx.lineTo(Math.cos(a) * 30 * k, Math.sin(a) * 30 * k)
@@ -153,12 +162,12 @@ export function ArcReactor({ size = 54 }: { size?: number }) {
       cx.globalAlpha = 0.6
       cx.lineWidth = 2 * k
       cx.beginPath()
-      cx.arc(0, 0, 27 * k, -t / 1400, -t / 1400 + 4.2)
+      cx.arc(0, 0, 27 * k, -t / 2800, -t / 2800 + 4.2)
       cx.stroke()
       cx.strokeStyle = GOLD
       cx.shadowColor = GOLD
       cx.beginPath()
-      cx.arc(0, 0, 30 * k, t / 1000, t / 1000 + 2.5)
+      cx.arc(0, 0, 30 * k, t / 2000, t / 2000 + 2.5)
       cx.stroke()
       cx.restore()
       raf = requestAnimationFrame(draw)
