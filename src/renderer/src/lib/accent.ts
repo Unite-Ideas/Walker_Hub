@@ -131,7 +131,7 @@ export function chipTreatment(
           backgroundColor: allDay ? rgba(color, 0.1) : rgba(color, 0.045),
           border: `1px solid ${rgba(color, 0.6)}`,
           boxShadow: `0 0 9px ${rgba(color, 0.2)}, inset 0 0 8px ${rgba(color, 0.07)}`,
-          ...anim('osl-flicker', 6 + phase * 2.5)
+          ...anim('osl-flicker', 12 + phase * 5)
         },
         textColor: 'var(--color-ink)',
         timeColor: color
