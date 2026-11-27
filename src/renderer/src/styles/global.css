@@ -1,17 +1,13 @@
-@import '@fontsource-variable/nunito';
-@import '@fontsource-variable/fraunces';
+@import '@fontsource/orbitron/500.css';
+@import '@fontsource/orbitron/700.css';
+@import '@fontsource/orbitron/900.css';
+@import '@fontsource/rajdhani/400.css';
+@import '@fontsource/rajdhani/500.css';
+@import '@fontsource/rajdhani/600.css';
+@import '@fontsource/rajdhani/700.css';
+@import '@fontsource/share-tech-mono';
 @import 'tailwindcss';
 @import '../../../shared/styles/tokens.css';
-
-.dark body::before {
-  background:
-    radial-gradient(1200px 700px at 8% -10%, rgba(107, 83, 38, 0.18), transparent 60%),
-    radial-gradient(900px 600px at 105% 110%, rgba(217, 91, 58, 0.06), transparent 55%);
-}
-
-.dark body::after {
-  opacity: 0.25;
-}
 
 html {
   background-color: var(--color-paper);
@@ -34,26 +30,34 @@ body {
   cursor: default;
 }
 
-/* faint paper grain over everything */
+/* HUD scanlines over everything */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 100;
-  opacity: 0.5;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.6;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(53, 224, 255, 0.035) 0px,
+    rgba(53, 224, 255, 0.035) 1px,
+    transparent 1px,
+    transparent 3px
+  );
 }
 
-/* soft morning-light wash in the top corner */
+/* HUD ambient: cyan/gold glow wash + faint targeting grid */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(1200px 700px at 8% -10%, rgba(255, 217, 160, 0.35), transparent 60%),
-    radial-gradient(900px 600px at 105% 110%, rgba(217, 91, 58, 0.08), transparent 55%);
+    radial-gradient(1200px 760px at 10% -12%, rgba(53, 224, 255, 0.12), transparent 60%),
+    radial-gradient(1000px 640px at 104% 110%, rgba(255, 190, 61, 0.08), transparent 55%),
+    linear-gradient(rgba(53, 224, 255, 0.04) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgba(53, 224, 255, 0.04) 1px, transparent 1px) 0 0 / 64px 64px;
 }
 
 /* kiosk: scrollable but no visible scrollbars */

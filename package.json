@@ -41,6 +41,9 @@
   "devDependencies": {
     "@fontsource-variable/fraunces": "^5.1.0",
     "@fontsource-variable/nunito": "^5.1.0",
+    "@fontsource/orbitron": "^5.1.0",
+    "@fontsource/rajdhani": "^5.1.0",
+    "@fontsource/share-tech-mono": "^5.1.0",
     "@tailwindcss/vite": "^4.0.6",
     "@tanstack/react-query": "^5.66.0",
     "@types/better-sqlite3": "^7.6.12",

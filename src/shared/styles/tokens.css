@@ -1,43 +1,47 @@
 /* Design tokens shared by the kiosk renderer and the companion web app.
-   Keep this file to variables only — app-specific chrome stays in each app. */
+   Keep this file to variables only — app-specific chrome stays in each app.
+   Walker Hub: reskinned to a holographic HUD palette. Token NAMES are unchanged
+   from upstream so every component utility (bg-card, text-ink, bg-ember, ...)
+   remaps automatically. See OWNERSHIP.md. */
 
 @theme {
-  --font-sans: 'Nunito Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Rajdhani', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Orbitron', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Share Tech Mono', ui-monospace, 'SFMono-Regular', monospace;
 
-  /* warm paper-planner palette */
-  --color-paper: #f5efe3;
-  --color-paper-deep: #ece4d2;
-  --color-card: #fffdf8;
-  --color-ink: #34302a;
-  --color-ink-soft: #756d5f;
-  --color-ink-faint: #a89f8d;
-  --color-line: #e3dac6;
-  --color-ember: #d95b3a;
-  --color-ember-deep: #bf4526;
-  --color-ember-soft: #f8ddd2;
-  --color-sun: #ffd9a0;
-  --color-sun-soft: #fdf0da;
+  /* holographic HUD palette: cyan + gold on deep space */
+  --color-paper: #05070e;
+  --color-paper-deep: #0a1324;
+  --color-card: #0e1b2e;
+  --color-ink: #d7f3ff;
+  --color-ink-soft: #8fb2d4;
+  --color-ink-faint: #5f7fa6;
+  --color-line: #1d3350;
+  --color-ember: #1484ff;
+  --color-ember-deep: #0b63d6;
+  --color-ember-soft: #0e2742;
+  --color-sun: #ffbe3d;
+  --color-sun-soft: #2a2512;
 
-  --radius-card: 1.25rem;
-  --shadow-card: 0 1px 3px rgba(72, 60, 38, 0.07), 0 10px 28px -10px rgba(72, 60, 38, 0.16);
-  --shadow-float: 0 4px 12px rgba(72, 60, 38, 0.14), 0 24px 56px -16px rgba(72, 60, 38, 0.28);
+  --radius-card: 0.5rem;
+  --shadow-card: 0 0 0 1px rgba(53, 224, 255, 0.1), 0 12px 30px -14px rgba(0, 0, 0, 0.75);
+  --shadow-float: 0 0 0 1px rgba(53, 224, 255, 0.16), 0 24px 60px -18px rgba(0, 0, 0, 0.85);
 }
 
-/* warm dark palette — kiosk: sunset to sunrise; companion: prefers-color-scheme */
+/* dark (kiosk: sunset to sunrise) — a slightly deeper cut of the same HUD */
 .dark {
-  --color-paper: #17130e;
-  --color-paper-deep: #241e16;
-  --color-card: #262019;
-  --color-ink: #ece4d4;
-  --color-ink-soft: #b5a892;
-  --color-ink-faint: #7e7260;
-  --color-line: #3b332a;
-  --color-ember: #d95b3a;
-  --color-ember-deep: #f08a68;
-  --color-ember-soft: #4a2c20;
-  --color-sun: #6b5326;
-  --color-sun-soft: #332a1a;
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 10px 28px -10px rgba(0, 0, 0, 0.5);
-  --shadow-float: 0 4px 12px rgba(0, 0, 0, 0.45), 0 24px 56px -16px rgba(0, 0, 0, 0.65);
+  --color-paper: #03050b;
+  --color-paper-deep: #081020;
+  --color-card: #0c1828;
+  --color-ink: #d7f3ff;
+  --color-ink-soft: #8fb2d4;
+  --color-ink-faint: #5f7fa6;
+  --color-line: #1d3350;
+  --color-ember: #1484ff;
+  --color-ember-deep: #3b9bff;
+  --color-ember-soft: #0e2742;
+  --color-sun: #ffbe3d;
+  --color-sun-soft: #2a2512;
+  --shadow-card: 0 0 0 1px rgba(53, 224, 255, 0.12), 0 12px 30px -14px rgba(0, 0, 0, 0.85);
+  --shadow-float: 0 0 0 1px rgba(53, 224, 255, 0.18), 0 24px 60px -18px rgba(0, 0, 0, 0.9);
 }

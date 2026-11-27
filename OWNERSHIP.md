@@ -7,15 +7,17 @@ surprise breakage.
 ## The three zones
 
 - **Upstream (his): the engine.** `src/main/**` (Google Calendar sync, SQLite
-  database, kiosk, auto-update) and `src/shared/**` (the typed IPC contract).
-  We keep these as close to upstream as possible and change them rarely, on
-  purpose. Treat as vendored.
-- **Ours: the experience.** `src/renderer/**` (the entire UI) plus any new
-  folders we add. This is where Walker Hub's identity lives. Change freely.
-- **The seam (ours, the one bridge to his):** `src/renderer/src/api/hub.ts`
-  (added when we start the UI). Every call from our UI into his engine goes
-  through this one adapter. If his IPC contract changes, only this file breaks,
-  and `npm run typecheck` points right at it.
+  database, kiosk, auto-update) and the contract in `src/shared/ipc/**` and
+  `src/shared/types/**`. We keep these as close to upstream as possible and
+  change them rarely, on purpose. Treat as vendored.
+- **Ours: the experience.** `src/renderer/**` and `src/companion/**` (the UI),
+  plus the design tokens in `src/shared/styles/**` and any new folders we add.
+  This is where Walker Hub's identity lives. Change freely.
+- **The seam (ours, the one bridge to his):** `src/renderer/src/api/client.ts`.
+  Every renderer call into his engine funnels through its one `ipcInvoke`
+  function (push events through `window.osl.on` in `api/hooks.ts`). If his IPC
+  contract changes, this is where it surfaces, and `npm run typecheck` points
+  right at it.
 
 ## Taking his updates (opt-in, never automatic)
 
