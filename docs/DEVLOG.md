@@ -64,3 +64,76 @@ WALKER_PERSONAL GitHub Actions jobs with connector-based routines. They are
 committed `enabled: false` and NOT yet created in the Claude routines UI, and the
 old GitHub Actions jobs are NOT yet retired. Pick that back up from
 `unite-ops/playbooks/migrate-a-routine.md`.
+
+## 2026-11-27 — Day 2: HUD chrome, the accent system, the 3D burst, weather, data fixes
+
+Tagged at the end as **v0.1-walker** (first known-good checkpoint).
+
+### Global HUD chrome
+- Animated **arc reactor** in the header; intermittent **scan line**, twinkling
+  **star particles** with lens-flare, and a **corner reticle** on a single
+  overlay canvas (`features/shell/HudChrome.tsx`), all tuned way down and
+  reduced-motion aware.
+- **Corner brackets** (`@utility hud-frame`, painted on the element's own
+  background so `overflow-hidden` never clips them) extended onto the home
+  tiles, the week-view columns, and the month-grid cells.
+
+### The accent / effect system (the thing that makes it all match)
+- One source of truth: `lib/accent.ts` `chipTreatment(color, style, allDay, seed)`
+  → every event/chip surface (month, week, day, agenda, chores) renders through
+  it, so the whole app matches. Four styles: **Hologram** (default), **Edge**,
+  **Solid**, **Scanline**.
+- **Effects are animated and alive:** scanline slowly scans, edge breathes its
+  glow, hologram flickers — each chip desynced by a seeded negative
+  animation-delay so the wall shimmers organically instead of in lockstep.
+  Keyframes in `global.css`, honored against reduced-motion.
+- Colors stay the engine's (person first, calendar fallback); the *effect* is
+  ours, stored renderer-side in `stores/accentStore.ts` (localStorage, keyed by
+  calendar id) with a global default + per-calendar overrides. Boundary-safe.
+- Settings → Calendars: a **Default event style** picker plus a per-calendar
+  effect override with live preview; HUD-themed color palette for calendars.
+  Settings → Family: neon `PERSON_ACCENTS` palette.
+
+### The showpiece: 3D chore-completion burst
+- `features/effects/BurstStage.tsx` — ONE shared full-screen WebGL overlay
+  (three.js, added as a renderer dependency). Checking off a chore detonates a
+  pooled GPU particle system (~200 additive glowing particles, motion integrated
+  in a vertex shader), an expanding shockwave ring, and a core flash, in the
+  kid's color, fired from the checkbox via a tiny pub/sub (`lib/burst.ts`).
+- Idles when nothing fires; coordinate space is 1 unit == 1px on the z=0 plane
+  so a burst drops onto clientX/clientY. Honors reduced-motion; no-ops without
+  WebGL. **Lesson:** StrictMode remounts the effect in dev — three must create
+  its own canvas each mount (reusing one canvas's context renders nothing on the
+  second pass).
+
+### Weather
+- Engine: Open-Meteo `forecast_days` 5 → 7 (the one deliberate patch to his
+  engine; logged in OWNERSHIP.md). Header shows the whole week inline; popup and
+  tile show all 7.
+- `lib/weatherQuips.ts` — sci-fi / Avengers condition one-liners ("Thermal layers
+  advised", "Solar output maxed, shades on"), priority-ranked, seeded per day.
+
+### Calendar data fixes (`features/calendar/useCalendarData.ts`)
+- **Duplicate collapse:** cross-posted events (same title + local day + all-day,
+  spanning ≥2 calendars) collapse to one chip, people merged.
+- **Person inference:** synced events carry the person only as a `[name]` title
+  tag, not a real link, so the header person filters did nothing. Infer people
+  from the tag when an occurrence has none — display-only — so filters, person
+  colors, and dots all work. Real fix belongs upstream in the dashboard routine.
+
+### Ops / workflow
+- Stopped tracking `package-lock.json` (it churned across npm versions and kept
+  blocking `git pull` on the dev Mac). Deps travel via package.json + npm install.
+- `feat/hud-ui` is the living product branch (what runs on the Mac). `main` stays
+  the clean upstream mirror. No PR needed (solo repo).
+
+### Next steps
+1. **Bigger completion animations** (Sean wants wild, beyond the burst): the card
+   physically explodes, UFO abduction, a mech/dino does the deed, black-hole
+   suck, shatter-to-shards. See the "Animation roadmap" thinking — these want a
+   proper per-chore 3D stage that can grab the card's screen rect, render a 3D
+   object over it, and hand back. Consider per-person or per-chore signature moves.
+2. **unite-ops routines migration** (the still-failing GitHub Actions). Fold in
+   the real fix for person assignment while there.
+3. Polish: strip `[name]` tags from titles now that color/dots carry the person;
+   extend brackets/effects to more panels.
