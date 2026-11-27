@@ -5,7 +5,8 @@ import { useBalances, useChoreMutations, useChoresDay, usePeople } from '../../a
 import { useUi, ZONE } from '../../stores/uiStore'
 import { useAccent } from '../../stores/accentStore'
 import { chipTreatment } from '../../lib/accent'
-import { fireFinisher, randomFinisher } from '../../lib/effects'
+import { fireFinisher } from '../../lib/effects'
+import { pickFinisher } from '../../stores/finisherStore'
 import { initials, isToday, textOn } from '../../lib/format'
 import { CheckIcon, MoonIcon, SunIcon } from '../../components/icons'
 import { BigButton } from '../../components/ui'
@@ -47,7 +48,7 @@ function ChoreRow({
       const r = rowRef.current?.getBoundingClientRect()
       if (r)
         fireFinisher({
-          type: randomFinisher(),
+          type: pickFinisher(person.id),
           x: r.left,
           y: r.top,
           w: r.width,

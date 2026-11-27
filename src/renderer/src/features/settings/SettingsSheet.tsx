@@ -37,6 +37,7 @@ import { PlusIcon } from '../../components/icons'
 import { initials, textOn } from '../../lib/format'
 import { useAccent } from '../../stores/accentStore'
 import { fireFinisher, FINISHERS, FINISHER_LABELS } from '../../lib/effects'
+import { useFinisher } from '../../stores/finisherStore'
 import {
   chipTreatment,
   ACCENT_STYLES,
@@ -735,7 +736,14 @@ function ChoresTab() {
     setEditingReward(null)
   }
 
-  const previewFinisher = (type: (typeof FINISHERS)[number]): void => {
+  const finisherMode = useFinisher((s) => s.mode)
+  const setFinisherMode = useFinisher((s) => s.setMode)
+  const crit = useFinisher((s) => s.crit)
+  const setCrit = useFinisher((s) => s.setCrit)
+  const byPerson = useFinisher((s) => s.byPerson)
+  const setForPerson = useFinisher((s) => s.setForPerson)
+
+  const previewFinisher = (type: (typeof FINISHERS)[number], color = HUD_ACCENTS[0]): void => {
     const w = 360
     const h = 64
     fireFinisher({
@@ -744,7 +752,7 @@ function ChoresTab() {
       y: (window.innerHeight - h) / 2,
       w,
       h,
-      color: HUD_ACCENTS[0],
+      color,
       title: FINISHER_LABELS[type],
       stars: 3
     })
@@ -753,19 +761,76 @@ function ChoresTab() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <FieldLabel>Completion effects — tap to preview</FieldLabel>
-        <div className="flex flex-wrap gap-2">
-          {FINISHERS.map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => previewFinisher(f)}
-              className="pressable rounded-xl bg-paper-deep px-3 py-2 text-sm font-bold text-ink-soft"
-            >
-              {FINISHER_LABELS[f]}
-            </button>
-          ))}
+        <FieldLabel>Completion effect</FieldLabel>
+        <SegmentedControl
+          value={finisherMode}
+          onChange={setFinisherMode}
+          options={[
+            { value: 'random', label: 'Random' },
+            { value: 'signature', label: 'Per person' }
+          ]}
+        />
+        <div className="mt-3 flex items-center gap-3">
+          <Toggle checked={crit} onChange={setCrit} label="Rare big finish" />
+          <span className="text-sm font-bold text-ink-soft">Rare “crit” — sometimes upgrade to a dramatic finish</span>
         </div>
+        {finisherMode === 'random' ? (
+          <div className="mt-4">
+            <div className="mb-1.5 text-sm font-bold text-ink-faint">Tap to preview</div>
+            <div className="flex flex-wrap gap-2">
+              {FINISHERS.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => previewFinisher(f)}
+                  className="pressable rounded-xl bg-paper-deep px-3 py-2 text-sm font-bold text-ink-soft"
+                >
+                  {FINISHER_LABELS[f]}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="mt-4 flex flex-col gap-3">
+            {people.map((p) => (
+              <div key={p.id}>
+                <div className="mb-1 flex items-center gap-2">
+                  <span
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-extrabold"
+                    style={{ backgroundColor: p.color, color: textOn(p.color) }}
+                  >
+                    {initials(p.name)}
+                  </span>
+                  <span className="text-base font-bold">{p.name}</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {FINISHERS.map((f) => {
+                    const on = byPerson[p.id] === f
+                    return (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => {
+                          setForPerson(p.id, f)
+                          previewFinisher(f, p.color)
+                        }}
+                        className={`pressable rounded-lg border-2 px-2.5 py-1.5 text-xs font-bold ${
+                          on ? 'border-transparent' : 'border-line bg-card text-ink-soft'
+                        }`}
+                        style={on ? { backgroundColor: p.color, color: textOn(p.color) } : undefined}
+                      >
+                        {FINISHER_LABELS[f]}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+            {people.length === 0 && (
+              <p className="text-sm font-semibold text-ink-faint">Add family members to assign signature moves.</p>
+            )}
+          </div>
+        )}
       </div>
 
       {redemptions.length > 0 && (
