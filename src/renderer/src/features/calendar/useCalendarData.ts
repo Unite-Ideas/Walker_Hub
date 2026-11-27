@@ -37,16 +37,40 @@ export interface CalendarData {
   isLoading: boolean
 }
 
+/* Events synced from Google carry the person only as a "[name]" tag in the
+   title (that's how the family-dashboard routine posts them), not as a real
+   person link, so the header person filters have nothing to match. Bridge that
+   here: when an occurrence has no assigned people, read a leading [name] /
+   [name1/name2] tag and attach the matching family members. Display-only — the
+   engine and DB are untouched — but it makes the person filters, the person
+   colors, and the dots all work. */
+function enrichPeople(list: OccurrenceDto[], nameToId: Map<string, string>): OccurrenceDto[] {
+  if (nameToId.size === 0) return list
+  return list.map((o) => {
+    if (o.personIds.length > 0) return o
+    const m = o.title.match(/^\s*\[([^\]]+)\]/)
+    if (!m) return o
+    const ids: string[] = []
+    for (const part of m[1].split(/[/,&]|\band\b/i)) {
+      const id = nameToId.get(part.trim().toLowerCase())
+      if (id && !ids.includes(id)) ids.push(id)
+    }
+    return ids.length ? { ...o, personIds: ids } : o
+  })
+}
+
 /* The same real event is often cross-posted to two calendars (e.g. a school
-   thing on both the family calendar and a kid's), so it shows up twice in the
-   combined views. Collapse copies that share title + start + end + all-day into
-   one chip, keeping a writable copy as the representative and merging the people
-   assigned on each copy so no one drops off the dots. */
+   thing on both the family calendar and a kid's), so it shows up twice. The two
+   copies often differ in time, so match on title + local day + all-day, and
+   only collapse a group that actually spans two or more calendars (so two
+   genuinely distinct same-name events on one calendar are left alone). Keep a
+   writable copy as the representative and merge everyone assigned across copies. */
 function collapseDuplicates(list: OccurrenceDto[]): OccurrenceDto[] {
   const groups = new Map<string, OccurrenceDto[]>()
   const order: string[] = []
   for (const o of list) {
-    const k = `${o.title.trim().toLowerCase()}|${o.start}|${o.end}|${o.allDay ? 1 : 0}`
+    const day = DateTime.fromISO(o.start, { zone: 'utc' }).setZone(ZONE).toISODate()
+    const k = `${o.title.trim().toLowerCase()}|${day}|${o.allDay ? 1 : 0}`
     const g = groups.get(k)
     if (g) g.push(o)
     else {
@@ -57,8 +81,9 @@ function collapseDuplicates(list: OccurrenceDto[]): OccurrenceDto[] {
   const out: OccurrenceDto[] = []
   for (const k of order) {
     const g = groups.get(k)!
-    if (g.length === 1) {
-      out.push(g[0])
+    const calendarCount = new Set(g.map((o) => o.calendarId)).size
+    if (g.length === 1 || calendarCount < 2) {
+      out.push(...g)
       continue
     }
     // representative: prefer a writable copy, then the one carrying the most people
@@ -81,9 +106,9 @@ export function useCalendarData(range: DateRange): CalendarData {
   return useMemo(() => {
     const peopleById = new Map((people ?? []).map((p) => [p.id, p]))
     const calendarsById = new Map((calendars ?? []).map((c) => [c.id, c]))
-    const visible = collapseDuplicates(
-      (occurrences ?? []).filter((o) => visibleWithFilters(o, hiddenPeople))
-    )
+    const nameToId = new Map((people ?? []).map((p) => [p.name.trim().toLowerCase(), p.id]))
+    const enriched = enrichPeople(occurrences ?? [], nameToId)
+    const visible = collapseDuplicates(enriched.filter((o) => visibleWithFilters(o, hiddenPeople)))
 
     const byDay = new Map<string, OccurrenceDto[]>()
     for (const occ of visible) {
